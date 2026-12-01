@@ -194,7 +194,7 @@ class AnnouncementController extends Controller
 
         Uploads::remove($old, 'public');
 
-        if ($request->expectsJson()) {
+        if ($_REQUEST->expectsJson()) {
             return response()->json([
                 'message' => 'Pengumuman berhasil dihapus.'
             ]);

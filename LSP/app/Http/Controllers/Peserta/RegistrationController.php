@@ -7,140 +7,354 @@ use App\Models\Registration;
 use App\Models\Seminar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
 {
-    // Menampilkan seluruh pendaftaran seminar
+    // ==================================================
+    // 1. MENAMPILKAN DAFTAR PENDAFTARAN PESERTA
+    // ==================================================
+
     public function index(Request $request)
     {
-        $validated = $request->validate([
-            'status' =>
-                'nullable|in:pending,approved,rejected',
-
-            'seminar_id' =>
-                'nullable|integer|exists:seminars,id',
-        ]);
-
-        $registrations = Registration::with([
-            'user:id,name,email,phone,institution',
-            'seminar',
-            'payment',
-        ])->when(
-            $validated['status'] ?? null,
-
-            fn ($query, $status) =>
-                $query->where('status', $status)
-
-        )->when(
-            $validated['seminar_id'] ?? null,
-
-            fn ($query, $seminarId) =>
-                $query->where('seminar_id', $seminarId)
-
-        )->latest()
-         ->paginate(10)
-         ->withQueryString();
-
-        return response()->json($registrations);
+        return $this->renderPage($request);
     }
 
 
-    // Menampilkan detail pendaftaran seminar
-    public function show(Registration $registration)
-    {
-        $registration->load([
-            'user:id,name,email,phone,institution',
-            'seminar',
-            'payment',
-        ]);
+    // ==================================================
+    // 2. MENAMPILKAN DETAIL PENDAFTARAN
+    // ==================================================
 
-        return response()->json($registration);
-    }
-
-
-    // Melakukan verifikasi pendaftaran seminar
-    public function verify(
+    public function show(
         Request $request,
         Registration $registration
-    )
-    {
-        $validated = $request->validate([
-            'status' => 'required|in:approved,rejected',
+    ) {
+        // Memastikan pendaftaran merupakan milik peserta
+        abort_unless(
+            (int) $registration->user_id
+                === (int) $request->user()->id,
+            404
+        );
 
-            'rejection_reason' =>
-                'required_if:status,rejected|nullable|string|max:1000',
+        $registration->load([
+            'seminar',
+            'payment',
         ]);
 
-        $updated = DB::transaction(
-            function () use ($registration, $validated) {
+        if ($request->expectsJson()) {
 
-                // Mengunci data seminar
+            return response()->json($registration);
+
+        }
+
+        return $this->renderPage(
+            $request,
+            $registration
+        );
+    }
+
+
+    // ==================================================
+    // 3. PENDAFTARAN SEMINAR
+    // ==================================================
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+
+            'seminar_id' => [
+                'required',
+                'integer',
+                'exists:seminars,id',
+            ],
+
+        ], [
+
+            'seminar_id.required' =>
+                'Seminar wajib dipilih.',
+
+            'seminar_id.exists' =>
+                'Seminar tidak ditemukan.',
+
+        ]);
+
+        $user = $request->user();
+
+        $registration = DB::transaction(
+            function () use ($user, $validated) {
+
+                // Mengunci seminar selama proses pendaftaran
                 $seminar = Seminar::whereKey(
-                    $registration->seminar_id
-                )->lockForUpdate()
-                 ->firstOrFail();
+                    $validated['seminar_id']
+                )
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-                // Mengunci data pendaftaran
-                $locked = Registration::whereKey(
-                    $registration->id
-                )->lockForUpdate()
-                 ->firstOrFail();
+                $now = now();
 
-                // Memastikan pendaftaran belum diverifikasi
-                abort_if(
-                    $locked->status !== 'pending',
-                    409,
-                    'Pendaftaran sudah diverifikasi.'
-                );
 
-                // Pemeriksaan tambahan jika diterima
-                if ($validated['status'] === 'approved') {
+                // Validasi status seminar
+                if ($seminar->status !== 'open') {
 
-                    abort_if(
-                        now()->greaterThanOrEqualTo(
-                            $seminar->event_date
-                        ),
-                        409,
-                        'Seminar sudah dimulai.'
-                    );
+                    throw ValidationException::withMessages([
+                        'seminar_id' =>
+                            'Pendaftaran seminar telah ditutup.',
+                    ]);
 
-                    $approvedCount = $seminar
-                        ->registrations()
-                        ->where('status', 'approved')
-                        ->count();
-
-                    abort_if(
-                        $approvedCount >= $seminar->quota,
-                        409,
-                        'Kuota seminar sudah penuh.'
-                    );
                 }
 
-                // Memperbarui status pendaftaran
-                $locked->status = $validated['status'];
 
-                $locked->rejection_reason =
-                    $validated['status'] === 'rejected'
-                        ? $validated['rejection_reason']
-                        : null;
+                // Validasi batas pendaftaran
+                if ($seminar->registration_deadline->lt($now)) {
 
-                $locked->save();
+                    throw ValidationException::withMessages([
+                        'seminar_id' =>
+                            'Batas waktu pendaftaran telah berakhir.',
+                    ]);
 
-                return $locked;
+                }
+
+
+                // Validasi tanggal pelaksanaan
+                if ($seminar->event_date->lte($now)) {
+
+                    throw ValidationException::withMessages([
+                        'seminar_id' =>
+                            'Seminar telah dimulai atau berakhir.',
+                    ]);
+
+                }
+
+
+                // Mencegah pendaftaran ganda
+                $alreadyRegistered = Registration::where(
+                    'user_id',
+                    $user->id
+                )
+                    ->where(
+                        'seminar_id',
+                        $seminar->id
+                    )
+                    ->exists();
+
+                if ($alreadyRegistered) {
+
+                    throw ValidationException::withMessages([
+                        'seminar_id' =>
+                            'Anda sudah terdaftar pada seminar ini.',
+                    ]);
+
+                }
+
+
+                // Menghitung kuota yang sudah digunakan
+                $approvedCount = Registration::where(
+                    'seminar_id',
+                    $seminar->id
+                )
+                    ->where('status', 'approved')
+                    ->count();
+
+                if ($approvedCount >= $seminar->quota) {
+
+                    throw ValidationException::withMessages([
+                        'seminar_id' =>
+                            'Kuota seminar telah penuh.',
+                    ]);
+
+                }
+
+
+                // Membuat pendaftaran baru
+                return $user->registrations()->create([
+
+                    'seminar_id' => $seminar->id,
+
+                    'registration_code' =>
+                        'REG-' . Str::ulid(),
+
+                    'amount_due' => $seminar->price,
+
+                ]);
+
             }
         );
 
-        $message = $updated->status === 'approved'
-            ? 'Pendaftaran seminar berhasil diterima.'
-            : 'Pendaftaran seminar berhasil ditolak.';
+        $message = 'Pendaftaran berhasil diajukan. '
+            . 'Silakan tunggu verifikasi dari admin.';
 
-        return response()->json([
-            'message' => $message,
 
-            'data' => $updated->load([
-                'user:id,name,email',
-                'seminar',
-            ]),
+        // JSON Response
+        if ($request->expectsJson()) {
+
+            return response()->json([
+                'message' => $message,
+
+                'registration' => $registration->fresh(),
+
+            ], 201);
+
+        }
+
+
+        // Web Response
+        return redirect()
+            ->route(
+                'peserta.seminars.show',
+                $registration->seminar_id
+            )
+            ->with('success', $message);
+    }
+
+
+    // ==================================================
+    // 4. RENDER SINGLE-PAGE REGISTRATION MANAGEMENT
+    // ==================================================
+
+    private function renderPage(
+        Request $request,
+        ?Registration $selectedRegistration = null
+    ) {
+        $validated = $request->validate([
+
+            'search' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+
+            'status' => [
+                'nullable',
+                'in:pending,approved,rejected',
+            ],
+
         ]);
+
+        $search = $validated['search'] ?? null;
+
+        $status = $validated['status'] ?? null;
+
+        $user = $request->user();
+
+
+        // Mengambil pendaftaran milik peserta yang login
+        $registrations = $user->registrations()
+
+            ->with([
+                'seminar',
+                'payment',
+            ])
+
+
+            // Pencarian berdasarkan kode dan judul seminar
+            ->when(
+                $search !== null && $search !== '',
+                function ($query) use ($search) {
+
+                    $keyword = '%' . $search . '%';
+
+                    $query->where(function ($query) use ($keyword) {
+
+                        $query->where(
+                            'registration_code',
+                            'like',
+                            $keyword
+                        )
+
+                        ->orWhereHas(
+                            'seminar',
+                            function ($query) use ($keyword) {
+
+                                $query->where(
+                                    'title',
+                                    'like',
+                                    $keyword
+                                );
+
+                            }
+                        );
+
+                    });
+
+                }
+            )
+
+
+            // Filter status pendaftaran
+            ->when(
+                $status,
+                function ($query) use ($status) {
+
+                    $query->where('status', $status);
+
+                }
+            )
+
+
+            // Mengurutkan pendaftaran terbaru
+            ->latest()
+            ->orderByDesc('id')
+
+
+            // Pagination
+            ->paginate(6)
+            ->withQueryString()
+            ->withPath(route('peserta.registrations.index'));
+
+
+        // JSON Response
+        if (
+            $selectedRegistration === null
+            && $request->expectsJson()
+        ) {
+
+            return response()->json($registrations);
+
+        }
+
+
+        // Menghitung jumlah pendaftaran berdasarkan status
+        $statusCounts = $user->registrations()
+
+            ->selectRaw('status, COUNT(*) as total')
+
+            ->groupBy('status')
+
+            ->pluck('total', 'status');
+
+
+        // Jumlah pendaftaran untuk filter tabs
+        $counts = [
+
+            'all' =>
+                (int) $statusCounts->sum(),
+
+            'pending' =>
+                (int) ($statusCounts['pending'] ?? 0),
+
+            'approved' =>
+                (int) ($statusCounts['approved'] ?? 0),
+
+            'rejected' =>
+                (int) ($statusCounts['rejected'] ?? 0),
+
+        ];
+
+
+        // Daftar dan detail menggunakan satu file Blade
+        return view('peserta.registrations.index', compact(
+
+            'registrations',
+
+            'search',
+
+            'status',
+
+            'counts',
+
+            'selectedRegistration'
+
+        ));
     }
 }
