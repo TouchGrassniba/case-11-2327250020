@@ -55,7 +55,7 @@
         </div>
 
         <form method="GET" action="{{ route('peserta.registrations.index') }}" class="mt-5 flex flex-col gap-3 sm:flex-row">
-            <input type="search" name="search" value="{{ $search }}" placeholder="Cari seminar..." class="min-w-0 flex-1 rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <input type="search" name="search" value="{{ $search }}" placeholder="      Cari seminar..." class="min-w-0 flex-1 rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
             @if ($status !== null)<input type="hidden" name="status" value="{{ $status }}">@endif
             <button type="submit" class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">Cari</button>
             @if ($hasFilter)<a href="{{ route('peserta.registrations.index') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset</a>@endif
@@ -79,7 +79,6 @@
                             <p>Status pembayaran: {{ $registration->payment?->status ? ucfirst($registration->payment->status) : 'Belum ada' }}</p>
                         </div>
                         <div class="mt-5 flex flex-wrap gap-2">
-                            <a href="{{ route('peserta.registrations.show', $registration) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Lihat detail</a>
                             @if ($presentation['canPay'])
                                 <a href="{{ route('peserta.payments.create', ['registration_id' => $registration->id]) }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Lanjutkan pembayaran</a>
                             @endif
@@ -98,13 +97,22 @@
 
         @if ($selectedRegistration)
             @php $selectedPresentation = $getPresentation($selectedRegistration); @endphp
-            <div class="mt-8 rounded-xl border border-indigo-100 bg-indigo-50/60 p-5">
+            <div id="detail-pendaftaran" class="mt-8 scroll-mt-24 rounded-xl border border-indigo-100 bg-indigo-50/60 p-5">
                 <div class="flex items-center justify-between gap-4">
                     <h2 class="font-bold text-slate-900">Detail pendaftaran</h2>
                     <a href="{{ $indexUrl }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">Tutup</a>
                 </div>
-                <p class="mt-3 text-sm text-slate-600">{{ $selectedRegistration->seminar?->title ?? 'Seminar' }}</p>
+                <h3 class="mt-4 text-lg font-bold text-slate-900">{{ $selectedRegistration->seminar?->title ?? 'Seminar' }}</h3>
                 <p class="mt-2 text-sm text-slate-500">{{ $selectedPresentation['description'] }}</p>
+                <div class="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
+                    <p><span class="font-semibold text-slate-800">Kode pendaftaran:</span> {{ $selectedRegistration->registration_code }}</p>
+                    <p><span class="font-semibold text-slate-800">Status:</span> {{ $selectedPresentation['label'] }}</p>
+                    <p><span class="font-semibold text-slate-800">Tanggal daftar:</span> {{ $selectedRegistration->created_at?->format('d M Y, H:i') ?? '-' }}</p>
+                    <p><span class="font-semibold text-slate-800">Pembayaran:</span> {{ $selectedRegistration->payment?->status ? ucfirst($selectedRegistration->payment->status) : 'Belum ada' }}</p>
+                </div>
+                @if ($selectedPresentation['canPay'])
+                    <a href="{{ route('peserta.payments.create', ['registration_id' => $selectedRegistration->id]) }}" class="mt-5 inline-flex rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Lanjutkan pembayaran</a>
+                @endif
             </div>
         @endif
     </section>
