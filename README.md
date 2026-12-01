@@ -253,27 +253,50 @@ Aplikasi juga menggunakan Instrument Sans melalui Bunny Fonts, native HTML dialo
 
 | Tools AI | Dipakai untuk | Link percakapan |
 |---|---|---|
-| ChatGPT | Membantu perancangan database dan alur aplikasi, penyusunan migration, model, controller, middleware, routing, komponen Blade, desain UI/UX dengan Tailwind CSS, integrasi pembayaran dan tiket digital, serta penyusunan dokumentasi. | [Tambahkan link Share percakapan] |
+| ChatGPT | Penyusunan migration, model, controller, middleware, routing, komponen Blade, desain UI/UX, serta penyusunan dokumentasi. | [https://chatgpt.com/share/6b0eec41-41a0-83ec-b3e7-0d19d4fabc52] |
 
 ## Screenshot
 
-Tambahkan screenshot aktual aplikasi pada folder `screenshots/`, lalu tampilkan pada bagian ini menggunakan format Markdown `![Judul Screenshot](screenshots/nama-file.png)`.
+Dokumentasi tampilan aplikasi dikelompokkan berdasarkan alur pengguna berikut.
 
-Screenshot yang disarankan:
+### Landing Page dan Autentikasi
 
-| Halaman | Nama file |
+| Landing Page | Login |
 |---|---|
-| Landing Page | `landing-page.png` |
-| Login dan Register | `login.png`, `register.png` |
-| Dashboard Admin | `admin-dashboard.png` |
-| Verifikasi Akun Peserta | `admin-users.png` |
-| Kelola Seminar | `admin-seminars.png` |
-| Verifikasi Pendaftaran | `admin-registrations.png` |
-| Verifikasi Pembayaran | `admin-payments.png` |
-| Kelola Pengumuman | `admin-announcements.png` |
-| Dashboard Peserta | `peserta-dashboard.png` |
-| Katalog dan Detail Seminar | `peserta-seminars.png`, `peserta-seminar-detail.png` |
-| Pendaftaran Saya | `peserta-registrations.png` |
-| Konfirmasi Pembayaran | `peserta-payments.png` |
-| Tiket Digital | `peserta-ticket.png` |
-| Pengumuman Peserta | `peserta-announcements.png` |
+| ![Landing Page](screenshots/landing-page.png) | ![Halaman Login](screenshots/login.png) |
+
+| Register |
+|---|
+| ![Halaman Register](screenshots/register.png) |
+
+### Halaman Admin
+
+| Dashboard | Akun Peserta |
+|---|---|
+| ![Dashboard Admin](screenshots/admin-dashboard.png) | ![Verifikasi Akun Peserta](screenshots/admin-users.png) |
+
+| Seminar | Pendaftaran |
+|---|---|
+| ![Kelola Seminar](screenshots/admin-seminars.png) | ![Verifikasi Pendaftaran](screenshots/admin-registrations.png) |
+
+| Pembayaran | Pengumuman |
+|---|---|
+| ![Verifikasi Pembayaran](screenshots/admin-payments.png) | ![Kelola Pengumuman](screenshots/admin-announcements.png) |
+
+### Halaman Peserta
+
+| Dashboard | Katalog Seminar |
+|---|---|
+| ![Dashboard Peserta](screenshots/peserta-dashboard.png) | ![Katalog Seminar](screenshots/peserta-seminars.png) |
+
+| Detail Seminar | Pendaftaran Saya |
+|---|---|
+| ![Detail Seminar](screenshots/peserta-seminar-detail.png) | ![Pendaftaran Saya](screenshots/peserta-registrations.png) |
+
+| Konfirmasi Pembayaran | Tiket Digital |
+|---|---|
+| ![Konfirmasi Pembayaran](screenshots/peserta-payments.png) | ![Tiket Digital](screenshots/peserta-ticket.png) |
+
+| Pengumuman |
+|---|
+| ![Pengumuman Peserta](screenshots/peserta-announcements.png) |

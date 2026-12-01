@@ -1145,7 +1145,10 @@
                                             $selectedRegistration
                                         ) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin menyetujui pendaftaran ini?')"
+                                        data-confirm-form
+                                        data-confirm-title="Setujui pendaftaran?"
+                                        data-confirm-message="Pendaftaran ini akan disetujui dan peserta dapat melanjutkan pembayaran."
+                                        data-confirm-variant="success"
                                     >
 
                                         @csrf
@@ -1189,7 +1192,10 @@
                                         ) }}"
                                         method="POST"
                                         class="space-y-4"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin menolak pendaftaran ini?')"
+                                        data-confirm-form
+                                        data-confirm-title="Tolak pendaftaran?"
+                                        data-confirm-message="Pendaftaran ini akan ditolak. Pastikan alasan penolakan sudah diisi dengan jelas."
+                                        data-confirm-variant="danger"
                                     >
 
                                         @csrf
@@ -1603,8 +1609,125 @@
 
 
         {{-- ====================================== --}}
-        {{-- 10. MODAL INITIALIZATION --}}
+        {{-- 10. VERIFICATION CONFIRMATION MODAL --}}
         {{-- ====================================== --}}
+
+        <dialog
+            id="verification-confirmation"
+            aria-labelledby="verification-confirmation-title"
+            class="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md
+                   rounded-xl border border-slate-200 bg-white p-0
+                   text-slate-900 shadow-2xl
+                   backdrop:bg-slate-900/40
+                   backdrop:backdrop-blur-sm"
+        >
+            <div class="flex items-start justify-between gap-4 border-b border-slate-200 p-6">
+                <div class="flex items-start gap-3">
+                    <div id="verification-confirmation-icon" class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                        <x-icon name="shield-check" class="size-6" />
+                    </div>
+                    <div>
+                        <h2 id="verification-confirmation-title" class="text-lg font-semibold">Konfirmasi tindakan</h2>
+                        <p class="mt-1 text-xs text-slate-500">Periksa kembali keputusan sebelum melanjutkan.</p>
+                    </div>
+                </div>
+                <button type="button" data-confirm-cancel aria-label="Tutup konfirmasi" class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100">
+                    <x-icon name="x-mark" class="size-6" />
+                </button>
+            </div>
+
+            <div class="space-y-5 p-6">
+                <p id="verification-confirmation-message" class="text-sm leading-6 text-slate-600"></p>
+                <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button type="button" data-confirm-cancel class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button type="button" data-confirm-submit class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                        Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </dialog>
+
+
+        {{-- ====================================== --}}
+        {{-- 11. MODAL INITIALIZATION --}}
+        {{-- ====================================== --}}
+
+        <script>
+            (() => {
+                const modal = document.getElementById('verification-confirmation');
+                const forms = document.querySelectorAll('[data-confirm-form]');
+
+                if (!modal || !forms.length) return;
+
+                const message = modal.querySelector('#verification-confirmation-message');
+                const title = modal.querySelector('#verification-confirmation-title');
+                const submitButton = modal.querySelector('[data-confirm-submit]');
+                const icon = modal.querySelector('#verification-confirmation-icon');
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+                let pendingForm = null;
+
+                const closeModal = () => {
+                    if (modal.open) modal.close();
+                };
+
+                forms.forEach((form) => {
+                    form.addEventListener('submit', (event) => {
+                        event.preventDefault();
+                        pendingForm = form;
+                        title.textContent = form.dataset.confirmTitle;
+                        message.textContent = form.dataset.confirmMessage;
+
+                        const isDanger = form.dataset.confirmVariant === 'danger';
+                        submitButton.textContent = isDanger ? 'Tolak pendaftaran' : 'Setujui pendaftaran';
+                        submitButton.classList.toggle('bg-rose-600', isDanger);
+                        submitButton.classList.toggle('hover:bg-rose-700', isDanger);
+                        submitButton.classList.toggle('bg-indigo-600', !isDanger);
+                        submitButton.classList.toggle('hover:bg-indigo-700', !isDanger);
+                        icon.classList.toggle('bg-rose-50', isDanger);
+                        icon.classList.toggle('text-rose-600', isDanger);
+                        icon.classList.toggle('bg-indigo-50', !isDanger);
+                        icon.classList.toggle('text-indigo-600', !isDanger);
+
+                        if (!reducedMotion.matches) {
+                            modal.classList.add('opacity-0', 'translate-y-4', 'transition', 'duration-200', 'ease-out');
+                        }
+
+                        modal.showModal();
+                        document.documentElement.classList.add('overflow-hidden');
+
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => modal.classList.remove('opacity-0', 'translate-y-4'));
+                        });
+                    });
+                });
+
+                modal.querySelectorAll('[data-confirm-cancel]').forEach((button) => {
+                    button.addEventListener('click', closeModal);
+                });
+
+                submitButton.addEventListener('click', () => {
+                    if (!pendingForm) return;
+                    pendingForm.submit();
+                });
+
+                modal.addEventListener('cancel', (event) => {
+                    event.preventDefault();
+                    closeModal();
+                });
+
+                modal.addEventListener('click', (event) => {
+                    if (event.target === modal) closeModal();
+                });
+
+                modal.addEventListener('close', () => {
+                    document.documentElement.classList.remove('overflow-hidden');
+                    modal.classList.remove('opacity-0', 'translate-y-4');
+                    pendingForm = null;
+                });
+            })();
+        </script>
 
         <script>
             (() => {
