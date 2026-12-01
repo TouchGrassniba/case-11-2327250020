@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\SeminarController
 as AdminSeminarController;
 use App\Http\Controllers\Peserta\SeminarController
@@ -19,15 +20,18 @@ use App\Http\Controllers\Admin\AnnouncementController
 as AdminAnnouncementController;
 use App\Http\Controllers\Peserta\AnnouncementController
 as PesertaAnnouncementController;
+use App\Http\Controllers\Admin\DashboardController
+as AdminDashboardController;
+use App\Http\Controllers\Peserta\DashboardController
+as PesertaDashboardController;
 // ==================================================
 // PUBLIC ROUTE
 // ==================================================
 
-Route::get('/', function () {
-    return response()->json([
-        'message' => 'Sistem Pendaftaran Seminar'
-    ]);
-})->name('home');
+Route::get('/', [
+    HomeController::class,
+    'index'
+])->name('home');
 
 
 // ==================================================
@@ -186,6 +190,11 @@ Route::prefix('admin')
             AdminAnnouncementController::class
         )->except('show');
 
+        Route::get('/dashboard', [
+            AdminDashboardController::class,
+            'index'
+        ])->name('dashboard');
+
     });
 
 
@@ -237,5 +246,10 @@ Route::prefix('peserta')
             'announcements',
             PesertaAnnouncementController::class
         )->only(['index', 'show']);
+
+        Route::get('/dashboard', [
+            PesertaDashboardController::class,
+            'index'
+        ])->name('dashboard');
 
     });

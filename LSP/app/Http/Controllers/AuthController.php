@@ -12,9 +12,7 @@ class AuthController extends Controller
     // Menampilkan halaman registrasi
     public function showRegister()
     {
-        return response()->json([
-            'message' => 'Halaman registrasi akun'
-        ]);
+        return view('auth.register');
     }
 
     // Proses registrasi akun peserta
@@ -50,9 +48,7 @@ class AuthController extends Controller
     // Menampilkan halaman login
     public function showLogin()
     {
-        return response()->json([
-            'message' => 'Halaman login'
-        ]);
+        return view('auth.login');
     }
 
     // Proses autentikasi pengguna
@@ -102,12 +98,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        return response()->json([
-            'name' => $user->name,
-            'email' => $user->email,
-            'status' => $user->status,
-            'rejection_reason' => $user->rejection_reason,
-        ]);
+        return view('auth.status', compact('user'));
     }
 
     // Proses logout
@@ -119,9 +110,10 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         if ($request->expectsJson()) {
-            return response()->json([
-                'message' => 'Logout berhasil.'
-            ]);
+            return redirect()->route('home')->with(
+                'success',
+                'Logout berhasil.'
+            );
         }
 
         return redirect()->route('login')->with(
