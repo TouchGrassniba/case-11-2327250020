@@ -150,6 +150,25 @@ class RegistrationController extends Controller
 
                 $lockedRegistration->save();
 
+                // Tutup otomatis setelah persetujuan terakhir memenuhi kuota.
+                if ($validated['status'] === 'approved') {
+
+                    $approvedCount = Registration::where(
+                        'seminar_id',
+                        $seminar->id
+                    )
+                        ->where('status', 'approved')
+                        ->count();
+
+                    if ($approvedCount >= $seminar->quota) {
+
+                        $seminar->status = 'closed';
+                        $seminar->save();
+
+                    }
+
+                }
+
                 return null;
 
             }

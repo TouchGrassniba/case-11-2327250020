@@ -158,10 +158,17 @@ class RegistrationController extends Controller
 
                 if ($approvedCount >= $seminar->quota) {
 
-                    throw ValidationException::withMessages([
-                        'seminar_id' =>
-                            'Kuota seminar telah penuh.',
-                    ]);
+                    // Menyelaraskan status seminar jika data sebelumnya
+                    // sudah mencapai kuota tetapi status masih open.
+                    if ($seminar->status === 'open') {
+
+                        $seminar->status = 'closed';
+                        $seminar->save();
+
+                    }
+
+                    // Return null agar perubahan status ikut ter-commit.
+                    return null;
 
                 }
 
@@ -180,6 +187,15 @@ class RegistrationController extends Controller
 
             }
         );
+
+        if ($registration === null) {
+
+            throw ValidationException::withMessages([
+                'seminar_id' =>
+                    'Kuota seminar telah penuh.',
+            ]);
+
+        }
 
         $message = 'Pendaftaran berhasil diajukan. '
             . 'Silakan tunggu verifikasi dari admin.';

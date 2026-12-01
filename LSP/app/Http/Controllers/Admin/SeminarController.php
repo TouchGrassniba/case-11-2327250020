@@ -214,6 +214,14 @@ class SeminarController extends Controller
                     // Memperbarui informasi seminar
                     $lockedSeminar->fill($validated);
 
+                    // Seminar tidak boleh kembali terbuka jika kuotanya
+                    // sudah sama dengan jumlah peserta yang disetujui.
+                    if ($approvedCount >= $lockedSeminar->quota) {
+
+                        $lockedSeminar->status = 'closed';
+
+                    }
+
                     // Ganti poster jika terdapat poster baru
                     if ($newPoster !== null) {
 
