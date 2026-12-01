@@ -1,6 +1,8 @@
 import './landing';
 import './peserta';
 import './dashboard';
+import './file-upload';
+
 document.addEventListener('click', (event) => {
 
     const button = event.target.closest(

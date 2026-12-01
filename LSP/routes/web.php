@@ -1,31 +1,29 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Admin\UserController;
+
+// Public & Authentication Controllers
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Admin\SeminarController
-as AdminSeminarController;
-use App\Http\Controllers\Peserta\SeminarController
-as PesertaSeminarController;
-use App\Http\Controllers\Admin\RegistrationController
-as AdminRegistrationController;
-use App\Http\Controllers\Peserta\RegistrationController
-as PesertaRegistrationController;
-use App\Http\Controllers\Admin\PaymentController
-as AdminPaymentController;
-use App\Http\Controllers\Peserta\PaymentController
-as PesertaPaymentController;
-use App\Http\Controllers\Admin\AnnouncementController
-as AdminAnnouncementController;
-use App\Http\Controllers\Peserta\AnnouncementController
-as PesertaAnnouncementController;
-use App\Http\Controllers\Admin\DashboardController
-as AdminDashboardController;
-use App\Http\Controllers\Peserta\DashboardController
-as PesertaDashboardController;
+use App\Http\Controllers\AuthController;
+
+// Admin Controllers
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\SeminarController as AdminSeminarController;
+use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+
+// Peserta Controllers
+use App\Http\Controllers\Peserta\DashboardController as PesertaDashboardController;
+use App\Http\Controllers\Peserta\SeminarController as PesertaSeminarController;
+use App\Http\Controllers\Peserta\RegistrationController as PesertaRegistrationController;
+use App\Http\Controllers\Peserta\PaymentController as PesertaPaymentController;
+use App\Http\Controllers\Peserta\AnnouncementController as PesertaAnnouncementController;
+
+
 // ==================================================
-// PUBLIC ROUTE
+// 1. PUBLIC ROUTES
 // ==================================================
 
 Route::get('/', [
@@ -35,11 +33,12 @@ Route::get('/', [
 
 
 // ==================================================
-// GUEST ROUTES
+// 2. GUEST ROUTES
 // ==================================================
 
 Route::middleware('guest')->group(function () {
 
+    // Register
     Route::get('/register', [
         AuthController::class,
         'showRegister'
@@ -50,6 +49,8 @@ Route::middleware('guest')->group(function () {
         'register'
     ])->name('register.store');
 
+
+    // Login
     Route::get('/login', [
         AuthController::class,
         'showLogin'
@@ -65,16 +66,19 @@ Route::middleware('guest')->group(function () {
 
 
 // ==================================================
-// AUTHENTICATED ROUTES
+// 3. AUTHENTICATED ROUTES
 // ==================================================
 
 Route::middleware('auth')->group(function () {
 
+    // Logout
     Route::post('/logout', [
         AuthController::class,
         'logout'
     ])->name('logout');
 
+
+    // Status akun peserta
     Route::get('/account-status', [
         AuthController::class,
         'accountStatus'
@@ -83,7 +87,6 @@ Route::middleware('auth')->group(function () {
 
 
     // Pengalihan dashboard berdasarkan role dan status
-
     Route::get('/dashboard', function () {
 
         $user = auth()->user();
@@ -104,7 +107,7 @@ Route::middleware('auth')->group(function () {
 
 
 // ==================================================
-// ADMIN ROUTES
+// 4. ADMIN ROUTES
 // ==================================================
 
 Route::prefix('admin')
@@ -112,40 +115,50 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return response()->json([
-                'message' => 'Dashboard Admin',
-                'user' => auth()->user()->name,
-            ]);
-        })->name('dashboard');
+        // ==========================================
+        // 4.1. Dashboard
+        // ==========================================
+
+        Route::get('/dashboard', [
+            AdminDashboardController::class,
+            'index'
+        ])->name('dashboard');
 
 
-        // Verifikasi akun peserta
-    
+        // ==========================================
+        // 4.2. Verifikasi Akun Peserta
+        // ==========================================
+
         Route::get('/users', [
-            UserController::class,
+            AdminUserController::class,
             'index'
         ])->name('users.index');
 
         Route::get('/users/{user}', [
-            UserController::class,
+            AdminUserController::class,
             'show'
         ])->name('users.show');
 
         Route::patch('/users/{user}/verify', [
-            UserController::class,
+            AdminUserController::class,
             'verify'
         ])->name('users.verify');
 
-        // CRUD Seminar
-    
+
+        // ==========================================
+        // 4.3. CRUD Seminar
+        // ==========================================
+
         Route::resource(
             'seminars',
             AdminSeminarController::class
         );
 
-        // Verifikasi pendaftaran seminar
-    
+
+        // ==========================================
+        // 4.4. Verifikasi Pendaftaran Seminar
+        // ==========================================
+
         Route::get('/registrations', [
             AdminRegistrationController::class,
             'index'
@@ -161,8 +174,11 @@ Route::prefix('admin')
             'verify'
         ])->name('registrations.verify');
 
-        // Verifikasi pembayaran
-    
+
+        // ==========================================
+        // 4.5. Verifikasi Pembayaran
+        // ==========================================
+
         Route::get('/payments', [
             AdminPaymentController::class,
             'index'
@@ -183,23 +199,21 @@ Route::prefix('admin')
             'verify'
         ])->name('payments.verify');
 
-        // CRUD Pengumuman
-    
+
+        // ==========================================
+        // 4.6. CRUD Pengumuman
+        // ==========================================
+
         Route::resource(
             'announcements',
             AdminAnnouncementController::class
-        )->except('show');
-
-        Route::get('/dashboard', [
-            AdminDashboardController::class,
-            'index'
-        ])->name('dashboard');
+        );
 
     });
 
 
 // ==================================================
-// PESERTA ROUTES
+// 5. PESERTA ROUTES
 // ==================================================
 
 Route::prefix('peserta')
@@ -207,49 +221,72 @@ Route::prefix('peserta')
     ->middleware(['auth', 'role:peserta', 'approved'])
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return response()->json([
-                'message' => 'Dashboard Peserta',
-                'user' => auth()->user()->name,
-            ]);
-        })->name('dashboard');
+        // ==========================================
+        // 5.1. Dashboard
+        // ==========================================
 
-        // Melihat Seminar
-    
+        Route::get('/dashboard', [
+            PesertaDashboardController::class,
+            'index'
+        ])->name('dashboard');
+
+
+        // ==========================================
+        // 5.2. Katalog dan Detail Seminar
+        // ==========================================
+
         Route::resource(
             'seminars',
             PesertaSeminarController::class
-        )->only(['index', 'show']);
+        )->only([
+            'index',
+            'show',
+        ]);
 
-        // Pendaftaran seminar
-    
+
+        // ==========================================
+        // 5.3. Pendaftaran Seminar
+        // ==========================================
+
         Route::resource(
             'registrations',
             PesertaRegistrationController::class
-        )->only(['index', 'store', 'show']);
+        )->only([
+            'index',
+            'store',
+            'show',
+        ]);
 
-        // Konfirmasi pembayaran
-    
+
+        // ==========================================
+        // 5.4. Konfirmasi Pembayaran
+        // ==========================================
+
         Route::resource(
             'payments',
             PesertaPaymentController::class
-        )->only(['index', 'create', 'store']);
+        )->only([
+            'index',
+            'create',
+            'store',
+        ]);
 
         Route::get('/payments/{payment}/proof', [
             PesertaPaymentController::class,
             'proof'
         ])->name('payments.proof');
 
-        // Melihat pengumuman
-    
+
+        // ==========================================
+        // 5.5. Pengumuman
+        // ==========================================
+
         Route::resource(
             'announcements',
             PesertaAnnouncementController::class
-        )->only(['index', 'show']);
-
-        Route::get('/dashboard', [
-            PesertaDashboardController::class,
-            'index'
-        ])->name('dashboard');
+        )->only([
+            'index',
+            'show',
+        ]);
 
     });

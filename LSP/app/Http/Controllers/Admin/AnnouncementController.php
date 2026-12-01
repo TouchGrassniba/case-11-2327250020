@@ -12,23 +12,20 @@ use Throwable;
 class AnnouncementController extends Controller
 {
     // Menampilkan seluruh pengumuman
-    public function index()
+    public function index(Request $request)
     {
-        $announcements = Announcement::with([
-            'user:id,name',
-        ])->latest()
-          ->paginate(10);
-
-        return response()->json($announcements);
+        return $this->renderPage($request);
     }
 
 
     // Menampilkan halaman tambah pengumuman
-    public function create()
+    public function create(Request $request)
     {
-        return response()->json([
-            'message' => 'Form tambah pengumuman'
-        ]);
+        return $this->renderPage(
+            $request,
+            'create',
+            new Announcement()
+        );
     }
 
 
@@ -61,17 +58,53 @@ class AnnouncementController extends Controller
             throw $e;
         }
 
-        return response()->json([
-            'message' => 'Pengumuman berhasil dibuat.',
-            'data' => $announcement,
-        ], 201);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pengumuman berhasil dibuat.',
+                'data' => $announcement,
+            ], 201);
+        }
+
+        return redirect()
+            ->route('admin.announcements.index')
+            ->with('success', 'Pengumuman berhasil dibuat.');
+    }
+
+
+    // Menampilkan detail pengumuman
+    public function show(
+        Request $request,
+        Announcement $announcement
+    ) {
+        $announcement->load('user:id,name');
+
+        if ($request->expectsJson()) {
+            return response()->json($announcement);
+        }
+
+        return $this->renderPage(
+            $request,
+            'show',
+            $announcement
+        );
     }
 
 
     // Menampilkan data pengumuman yang akan diedit
-    public function edit(Announcement $announcement)
+    public function edit(
+        Request $request,
+        Announcement $announcement
+    )
     {
-        return response()->json($announcement);
+        if ($request->expectsJson()) {
+            return response()->json($announcement);
+        }
+
+        return $this->renderPage(
+            $request,
+            'edit',
+            $announcement
+        );
     }
 
 
@@ -127,10 +160,16 @@ class AnnouncementController extends Controller
             Uploads::remove($old, 'public');
         }
 
-        return response()->json([
-            'message' => 'Pengumuman berhasil diperbarui.',
-            'data' => $updated,
-        ]);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pengumuman berhasil diperbarui.',
+                'data' => $updated,
+            ]);
+        }
+
+        return redirect()
+            ->route('admin.announcements.show', $updated)
+            ->with('success', 'Pengumuman berhasil diperbarui.');
     }
 
 
@@ -155,9 +194,61 @@ class AnnouncementController extends Controller
 
         Uploads::remove($old, 'public');
 
-        return response()->json([
-            'message' => 'Pengumuman berhasil dihapus.'
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pengumuman berhasil dihapus.'
+            ]);
+        }
+
+        return redirect()
+            ->route('admin.announcements.index')
+            ->with('success', 'Pengumuman berhasil dihapus.');
+    }
+
+
+    private function renderPage(
+        Request $request,
+        string $mode = 'index',
+        ?Announcement $selectedAnnouncement = null
+    ) {
+        $validated = $request->validate([
+            'search' => 'nullable|string|max:100',
         ]);
+
+        $search = $validated['search'] ?? null;
+
+        $announcements = Announcement::query()
+            ->with('user:id,name')
+            ->when(
+                $search !== null && $search !== '',
+                function ($query) use ($search) {
+                    $keyword = '%' . $search . '%';
+
+                    $query->where(function ($query) use ($keyword) {
+                        $query->where('title', 'like', $keyword)
+                            ->orWhere('content', 'like', $keyword)
+                            ->orWhereHas('user', function ($query) use ($keyword) {
+                                $query->where('name', 'like', $keyword);
+                            });
+                    });
+                }
+            )
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString()
+            ->withPath(route('admin.announcements.index'));
+
+        if ($mode === 'index' && $request->expectsJson()) {
+            return response()->json($announcements);
+        }
+
+        return view('admin.announcements.index', compact(
+            'announcements',
+            'search',
+            'mode',
+            'selectedAnnouncement'
+        ));
     }
 
 

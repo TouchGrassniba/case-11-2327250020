@@ -8,14 +8,19 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    // Menampilkan daftar peserta
+    // Menampilkan seluruh akun peserta
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'status' => 'nullable|in:pending,approved,rejected',
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:pending,approved,rejected'],
         ]);
 
-        $users = User::where('role', 'peserta')
+        $search = $validated['search'] ?? null;
+        $status = $validated['status'] ?? null;
+
+        $users = User::query()
+            ->where('role', 'peserta')
             ->select([
                 'id',
                 'name',
@@ -26,58 +31,103 @@ class UserController extends Controller
                 'rejection_reason',
                 'created_at',
             ])
-            ->when(
-                $validated['status'] ?? null,
-                function ($query, $status) {
-                    $query->where('status', $status);
-                }
-            )
+            ->when($search, function ($query) use ($search) {
+
+                $query->where(function ($query) use ($search) {
+
+                    $query->where(
+                        'name', 'like', '%' . $search . '%'
+                    )
+                    ->orWhere(
+                        'email', 'like', '%' . $search . '%'
+                    )
+                    ->orWhere(
+                        'institution', 'like', '%' . $search . '%'
+                    );
+
+                });
+
+            })
+            ->when($status, function ($query) use ($status) {
+
+                $query->where('status', $status);
+
+            })
             ->latest()
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
-        return response()->json($users);
+        if ($request->expectsJson()) {
+            return response()->json($users);
+        }
+
+        return view('admin.users.index', compact(
+            'users',
+            'search',
+            'status'
+        ));
     }
 
+
     // Menampilkan detail akun peserta
-    public function show(User $user)
+    public function show(Request $request, User $user)
     {
         abort_unless($user->isPeserta(), 404);
 
-        return response()->json(
-            $user->only([
-                'id',
-                'name',
-                'email',
-                'phone',
-                'institution',
-                'status',
-                'rejection_reason',
-                'created_at',
-                'updated_at',
-            ])
-        );
+        if ($request->expectsJson()) {
+
+            return response()->json(
+                $user->only([
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'institution',
+                    'status',
+                    'rejection_reason',
+                    'created_at',
+                ])
+            );
+
+        }
+
+        return view('admin.users.show', compact('user'));
     }
+
 
     // Melakukan verifikasi akun peserta
     public function verify(Request $request, User $user)
     {
         abort_unless($user->isPeserta(), 404);
 
-        if ($user->status !== 'pending') {
-            abort(409, 'Akun ini sudah diverifikasi.');
-        }
-
         $validated = $request->validate([
-            'status' => 'required|in:approved,rejected',
-            'rejection_reason' => 'required_if:status,rejected|nullable|string|max:1000',
+            'status' => [
+                'required',
+                'in:approved,rejected',
+            ],
+
+            'rejection_reason' => [
+                'nullable',
+                'required_if:status,rejected',
+                'string',
+                'max:1000',
+            ],
+        ], [
+            'rejection_reason.required_if' =>
+                'Alasan penolakan wajib diisi.',
+
+            'rejection_reason.max' =>
+                'Alasan penolakan maksimal 1000 karakter.',
         ]);
 
+        // Conditional update untuk mencegah verifikasi ganda
         $updated = User::whereKey($user->id)
             ->where('role', 'peserta')
             ->where('status', 'pending')
             ->update([
                 'status' => $validated['status'],
+
                 'rejection_reason' =>
                     $validated['status'] === 'rejected'
                         ? $validated['rejection_reason']
@@ -85,27 +135,43 @@ class UserController extends Controller
             ]);
 
         if (!$updated) {
-            abort(409, 'Akun ini sudah diverifikasi.');
+
+            $message = 'Akun ini sudah diverifikasi sebelumnya.';
+
+            if ($request->expectsJson()) {
+
+                return response()->json([
+                    'message' => $message,
+                ], 409);
+
+            }
+
+            return redirect()
+                ->route('admin.users.show', $user)
+                ->with('error', $message);
         }
 
         $message = $validated['status'] === 'approved'
-            ? 'Akun peserta berhasil diterima.'
+            ? 'Akun peserta berhasil disetujui.'
             : 'Akun peserta berhasil ditolak.';
 
         if ($request->expectsJson()) {
+
             return response()->json([
                 'message' => $message,
-                'data' => $user->fresh()->only([
+                'user' => $user->fresh()->only([
                     'id',
                     'name',
+                    'email',
                     'status',
                     'rejection_reason',
                 ]),
             ]);
+
         }
 
         return redirect()
-            ->route('admin.users.index')
+            ->route('admin.users.show', $user)
             ->with('success', $message);
     }
 }
