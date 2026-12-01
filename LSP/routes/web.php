@@ -1,0 +1,115 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+
+// ==================================================
+// PUBLIC ROUTE
+// ==================================================
+
+Route::get('/', function () {
+    return response()->json([
+        'message' => 'Sistem Pendaftaran Seminar'
+    ]);
+})->name('home');
+
+
+// ==================================================
+// GUEST ROUTES
+// ==================================================
+
+Route::middleware('guest')->group(function () {
+
+    Route::get('/register', [
+        AuthController::class, 'showRegister'
+    ])->name('register');
+
+    Route::post('/register', [
+        AuthController::class, 'register'
+    ])->name('register.store');
+
+    Route::get('/login', [
+        AuthController::class, 'showLogin'
+    ])->name('login');
+
+    Route::post('/login', [
+        AuthController::class, 'login'
+    ])->middleware('throttle:5,1')
+      ->name('login.authenticate');
+
+});
+
+
+// ==================================================
+// AUTHENTICATED ROUTES
+// ==================================================
+
+Route::middleware('auth')->group(function () {
+
+    Route::post('/logout', [
+        AuthController::class, 'logout'
+    ])->name('logout');
+
+    Route::get('/account-status', [
+        AuthController::class, 'accountStatus'
+    ])->middleware('role:peserta')
+      ->name('account.status');
+
+
+    // Pengalihan dashboard berdasarkan role dan status
+
+    Route::get('/dashboard', function () {
+
+        $user = auth()->user();
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (!$user->isApproved()) {
+            return redirect()->route('account.status');
+        }
+
+        return redirect()->route('peserta.dashboard');
+
+    })->name('dashboard');
+
+});
+
+
+// ==================================================
+// ADMIN ROUTES
+// ==================================================
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'role:admin'])
+    ->group(function () {
+
+        Route::get('/dashboard', function () {
+            return response()->json([
+                'message' => 'Dashboard Admin',
+                'user' => auth()->user()->name,
+            ]);
+        })->name('dashboard');
+
+    });
+
+
+// ==================================================
+// PESERTA ROUTES
+// ==================================================
+
+Route::prefix('peserta')
+    ->name('peserta.')
+    ->middleware(['auth', 'role:peserta', 'approved'])
+    ->group(function () {
+
+        Route::get('/dashboard', function () {
+            return response()->json([
+                'message' => 'Dashboard Peserta',
+                'user' => auth()->user()->name,
+            ]);
+        })->name('dashboard');
+
+    });
