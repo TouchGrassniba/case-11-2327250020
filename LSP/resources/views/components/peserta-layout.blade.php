@@ -42,6 +42,8 @@
     <meta name="csrf-token"
           content="{{ csrf_token() }}">
 
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+
     <title>{{ $title }} — SeminarHub</title>
 
     @fonts('sans')
@@ -81,13 +83,11 @@
                 class="flex shrink-0 items-center gap-3"
             >
 
-                <span class="flex size-9 items-center
-                             justify-center rounded-lg
-                             bg-indigo-600 text-white">
-
-                    <x-icon name="academic-cap" />
-
-                </span>
+                <img
+                    src="{{ asset('images/logo.png') }}"
+                    alt="SeminarHub"
+                    class="size-11 shrink-0 rounded-lg object-contain"
+                >
 
                 <span class="text-lg font-bold tracking-tight">
 

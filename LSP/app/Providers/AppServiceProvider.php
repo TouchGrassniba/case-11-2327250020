@@ -140,10 +140,10 @@ class AppServiceProvider extends ServiceProvider
                                 ->where('updated_at', '>=', $recent);
                         }),
 
-                    'title' => 'Pendaftaran Terkonfirmasi',
+                    'title' => 'Pembayaran Disetujui',
 
                     'description' =>
-                        'pendaftaran berhasil dikonfirmasi dalam 7 hari terakhir.',
+                        'pembayaran telah disetujui admin dalam 7 hari terakhir.',
 
                     'icon' => 'check-circle',
 

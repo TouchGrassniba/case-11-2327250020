@@ -27,6 +27,8 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+
     <title>{{ $title }} — SeminarHub</title>
 
     @fonts('sans')

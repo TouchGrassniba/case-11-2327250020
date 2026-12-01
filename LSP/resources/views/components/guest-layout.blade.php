@@ -11,6 +11,9 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}?v=4">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}?v=4">
+
     <title>{{ $title }} — SeminarHub</title>
 
     @fonts('sans')
@@ -95,14 +98,11 @@
                 <a href="{{ route('home') }}"
                    class="inline-flex items-center gap-3">
 
-                    <span class="flex size-9 items-center
-                                 justify-center rounded-lg
-                                 bg-indigo-600 text-white">
-
-                        <x-icon name="academic-cap"
-                                class="size-6" />
-
-                    </span>
+                    <img
+                        src="{{ asset('images/logo.png') }}"
+                        alt="SeminarHub"
+                        class="size-11 shrink-0 rounded-lg object-contain"
+                    >
 
                     <span class="text-lg font-bold
                                  tracking-tight">

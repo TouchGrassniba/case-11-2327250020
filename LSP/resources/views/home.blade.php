@@ -83,6 +83,8 @@
 
     <meta name="description" content="Temukan dan ikuti seminar melalui SeminarHub.">
 
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+
     <title>SeminarHub — Belajar Tanpa Batas</title>
 
     @fonts('sans')
@@ -111,6 +113,17 @@
                 justify-center px-12 sm:px-20">
 
             <div class="w-full max-w-xl">
+
+                {{-- Animated landing logo --}}
+                <div class="mb-10 flex justify-center">
+
+                    <img
+                        src="{{ asset('images/logo.jpg') }}"
+                        alt="SeminarHub"
+                        class="size-28 rounded-3xl object-cover shadow-2xl shadow-indigo-950/50 motion-safe:animate-pulse"
+                    >
+
+                </div>
 
                 {{-- Progress Track --}}
                 <div data-preloader-track class="relative">
@@ -214,13 +227,11 @@
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
 
-                <span class="flex size-9 items-center
-                             justify-center rounded-lg
-                             bg-indigo-600 text-white">
-
-                    <x-icon name="academic-cap" />
-
-                </span>
+                <img
+                    src="{{ asset('images/logo.png') }}"
+                    alt="SeminarHub"
+                    class="size-11 shrink-0 rounded-lg object-contain"
+                >
 
                 <span class="text-lg font-bold tracking-tight">
 
@@ -883,13 +894,11 @@
 
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
 
-                        <span class="flex size-9 items-center
-                                     justify-center rounded-lg
-                                     bg-indigo-600 text-white">
-
-                            <x-icon name="academic-cap" />
-
-                        </span>
+                        <img
+                            src="{{ asset('images/logo.png') }}"
+                            alt="SeminarHub"
+                            class="size-10 shrink-0 rounded-lg object-contain"
+                        >
 
                         <span class="text-lg font-bold">
 
