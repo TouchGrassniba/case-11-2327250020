@@ -1347,7 +1347,10 @@
                                             $selectedPayment
                                         ) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Apakah Anda yakin pembayaran ini telah diterima dan valid?')"
+                                        data-confirm-form
+                                        data-confirm-title="Setujui pembayaran?"
+                                        data-confirm-message="Pastikan bukti pembayaran valid dan dana telah diterima sebelum menyetujui pembayaran ini."
+                                        data-confirm-variant="success"
                                     >
 
                                         @csrf
@@ -1391,7 +1394,10 @@
                                         ) }}"
                                         method="POST"
                                         class="space-y-4"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin menolak pembayaran ini?')"
+                                        data-confirm-form
+                                        data-confirm-title="Tolak pembayaran?"
+                                        data-confirm-message="Pembayaran ini akan ditolak. Pastikan alasan penolakan sudah diisi."
+                                        data-confirm-variant="danger"
                                     >
 
                                         @csrf

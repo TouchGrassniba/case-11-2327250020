@@ -176,5 +176,94 @@
 
     </div>
 
+    <dialog
+        id="site-confirmation-modal"
+        aria-labelledby="site-confirmation-title"
+        class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm"
+    >
+
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 p-6">
+
+            <div class="flex items-start gap-3">
+
+                <div
+                    data-confirm-icon
+                    class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"
+                >
+
+                    <x-icon name="shield-check" class="size-6" />
+
+                </div>
+
+                <div>
+
+                    <h2
+                        id="site-confirmation-title"
+                        data-confirm-title
+                        class="text-lg font-semibold text-slate-900"
+                    >
+
+                        Konfirmasi tindakan
+
+                    </h2>
+
+                    <p class="mt-1 text-sm leading-relaxed text-slate-500">
+
+                        Periksa kembali tindakan ini sebelum melanjutkan.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                data-confirm-cancel
+                aria-label="Tutup dialog konfirmasi"
+                class="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            >
+
+                <x-icon name="x-mark" class="size-5" />
+
+            </button>
+
+        </div>
+
+        <div class="space-y-6 p-6">
+
+            <p
+                data-confirm-message
+                class="text-sm leading-relaxed text-slate-600"
+            ></p>
+
+            <div class="flex justify-end gap-3">
+
+                <button
+                    type="button"
+                    data-confirm-cancel
+                    class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                >
+
+                    Batal
+
+                </button>
+
+                <button
+                    type="button"
+                    data-confirm-submit
+                    class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+
+                    Lanjutkan
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
 </body>
 </html>

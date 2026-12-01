@@ -424,7 +424,10 @@
                                         <form
                                             action="{{ route('admin.seminars.destroy', $seminar) }}"
                                             method="POST"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus seminar ini?')"
+                                            data-confirm-form
+                                            data-confirm-title="Hapus seminar?"
+                                            data-confirm-message="Seminar ini akan dihapus secara permanen dan tidak dapat dipulihkan."
+                                            data-confirm-variant="danger"
                                         >
 
                                             @csrf
@@ -1671,7 +1674,10 @@
                                 $selectedSeminar
                             ) }}"
                             method="POST"
-                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus seminar ini secara permanen?')"
+                            data-confirm-form
+                            data-confirm-title="Hapus seminar?"
+                            data-confirm-message="Seminar ini akan dihapus secara permanen dan tidak dapat dipulihkan."
+                            data-confirm-variant="danger"
                         >
 
                             @csrf

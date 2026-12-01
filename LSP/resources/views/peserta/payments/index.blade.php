@@ -1128,6 +1128,10 @@
                                 {{-- ================================================== --}}
 
                                 <form id="payment-form" action="{{ route('peserta.payments.store') }}" method="POST"
+                                    data-confirm-form
+                                    data-confirm-title="Kirim konfirmasi pembayaran?"
+                                    data-confirm-message="Pastikan informasi dan bukti pembayaran sudah benar sebelum dikirim."
+                                    data-confirm-variant="success"
                                     enctype="multipart/form-data" class="space-y-6 rounded-xl
                                                                            border border-slate-200 p-5 sm:p-6">
 
@@ -1651,16 +1655,6 @@
                 const form = document.getElementById('payment-form');
 
                 form?.addEventListener('submit', (event) => {
-
-                    if (!window.confirm(
-                        'Apakah informasi dan bukti pembayaran sudah benar?'
-                    )) {
-
-                        event.preventDefault();
-
-                        return;
-
-                    }
 
                     const button = modal.querySelector(
                         '[data-payment-submit]'

@@ -159,7 +159,7 @@ class UserController extends Controller
 
             return response()->json([
                 'message' => $message,
-                'user' => $user->fresh()->only([
+                'data' => $user->fresh()->only([
                     'id',
                     'name',
                     'email',

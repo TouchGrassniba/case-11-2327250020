@@ -98,6 +98,16 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
+        if ($request->expectsJson()) {
+            return response()->json($user->only([
+                'id',
+                'name',
+                'email',
+                'status',
+                'rejection_reason',
+            ]));
+        }
+
         return view('auth.status', compact('user'));
     }
 
@@ -110,10 +120,9 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         if ($request->expectsJson()) {
-            return redirect()->route('home')->with(
-                'success',
-                'Logout berhasil.'
-            );
+            return response()->json([
+                'message' => 'Logout berhasil.',
+            ]);
         }
 
         return redirect()->route('login')->with(

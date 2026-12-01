@@ -269,7 +269,10 @@
                             $user
                         ) }}"
                         method="POST"
-                        onsubmit="return confirm('Apakah Anda yakin ingin menyetujui akun peserta ini?')"
+                        data-confirm-form
+                        data-confirm-title="Setujui akun peserta?"
+                        data-confirm-message="Akun peserta akan disetujui dan dapat mengakses fitur peserta."
+                        data-confirm-variant="success"
                     >
 
                         @csrf
@@ -312,7 +315,10 @@
                         ) }}"
                         method="POST"
                         class="space-y-4"
-                        onsubmit="return confirm('Apakah Anda yakin ingin menolak akun peserta ini?')"
+                        data-confirm-form
+                        data-confirm-title="Tolak akun peserta?"
+                        data-confirm-message="Akun peserta akan ditolak. Pastikan alasan penolakan sudah diisi."
+                        data-confirm-variant="danger"
                     >
 
                         @csrf

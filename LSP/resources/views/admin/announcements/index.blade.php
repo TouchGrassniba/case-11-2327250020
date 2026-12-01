@@ -394,7 +394,10 @@
                                             $announcement
                                         ) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini secara permanen?')"
+                                        data-confirm-form
+                                        data-confirm-title="Hapus pengumuman?"
+                                        data-confirm-message="Pengumuman ini akan dihapus secara permanen dan tidak dapat dipulihkan."
+                                        data-confirm-variant="danger"
                                     >
 
                                         @csrf
@@ -1096,7 +1099,10 @@
                             $selectedAnnouncement
                         ) }}"
                         method="POST"
-                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini secara permanen?')"
+                        data-confirm-form
+                        data-confirm-title="Hapus pengumuman?"
+                        data-confirm-message="Pengumuman ini akan dihapus secara permanen dan tidak dapat dipulihkan."
+                        data-confirm-variant="danger"
                     >
 
                         @csrf
