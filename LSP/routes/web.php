@@ -2,7 +2,23 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SeminarController
+as AdminSeminarController;
+use App\Http\Controllers\Peserta\SeminarController
+as PesertaSeminarController;
+use App\Http\Controllers\Admin\RegistrationController
+as AdminRegistrationController;
+use App\Http\Controllers\Peserta\RegistrationController
+as PesertaRegistrationController;
+use App\Http\Controllers\Admin\PaymentController
+as AdminPaymentController;
+use App\Http\Controllers\Peserta\PaymentController
+as PesertaPaymentController;
+use App\Http\Controllers\Admin\AnnouncementController
+as AdminAnnouncementController;
+use App\Http\Controllers\Peserta\AnnouncementController
+as PesertaAnnouncementController;
 // ==================================================
 // PUBLIC ROUTE
 // ==================================================
@@ -21,21 +37,25 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
 
     Route::get('/register', [
-        AuthController::class, 'showRegister'
+        AuthController::class,
+        'showRegister'
     ])->name('register');
 
     Route::post('/register', [
-        AuthController::class, 'register'
+        AuthController::class,
+        'register'
     ])->name('register.store');
 
     Route::get('/login', [
-        AuthController::class, 'showLogin'
+        AuthController::class,
+        'showLogin'
     ])->name('login');
 
     Route::post('/login', [
-        AuthController::class, 'login'
+        AuthController::class,
+        'login'
     ])->middleware('throttle:5,1')
-      ->name('login.authenticate');
+        ->name('login.authenticate');
 
 });
 
@@ -47,13 +67,15 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [
-        AuthController::class, 'logout'
+        AuthController::class,
+        'logout'
     ])->name('logout');
 
     Route::get('/account-status', [
-        AuthController::class, 'accountStatus'
+        AuthController::class,
+        'accountStatus'
     ])->middleware('role:peserta')
-      ->name('account.status');
+        ->name('account.status');
 
 
     // Pengalihan dashboard berdasarkan role dan status
@@ -93,6 +115,77 @@ Route::prefix('admin')
             ]);
         })->name('dashboard');
 
+
+        // Verifikasi akun peserta
+    
+        Route::get('/users', [
+            UserController::class,
+            'index'
+        ])->name('users.index');
+
+        Route::get('/users/{user}', [
+            UserController::class,
+            'show'
+        ])->name('users.show');
+
+        Route::patch('/users/{user}/verify', [
+            UserController::class,
+            'verify'
+        ])->name('users.verify');
+
+        // CRUD Seminar
+    
+        Route::resource(
+            'seminars',
+            AdminSeminarController::class
+        );
+
+        // Verifikasi pendaftaran seminar
+    
+        Route::get('/registrations', [
+            AdminRegistrationController::class,
+            'index'
+        ])->name('registrations.index');
+
+        Route::get('/registrations/{registration}', [
+            AdminRegistrationController::class,
+            'show'
+        ])->name('registrations.show');
+
+        Route::patch('/registrations/{registration}/verify', [
+            AdminRegistrationController::class,
+            'verify'
+        ])->name('registrations.verify');
+
+        // Verifikasi pembayaran
+    
+        Route::get('/payments', [
+            AdminPaymentController::class,
+            'index'
+        ])->name('payments.index');
+
+        Route::get('/payments/{payment}', [
+            AdminPaymentController::class,
+            'show'
+        ])->name('payments.show');
+
+        Route::get('/payments/{payment}/proof', [
+            AdminPaymentController::class,
+            'proof'
+        ])->name('payments.proof');
+
+        Route::patch('/payments/{payment}/verify', [
+            AdminPaymentController::class,
+            'verify'
+        ])->name('payments.verify');
+
+        // CRUD Pengumuman
+    
+        Route::resource(
+            'announcements',
+            AdminAnnouncementController::class
+        )->except('show');
+
     });
 
 
@@ -111,5 +204,38 @@ Route::prefix('peserta')
                 'user' => auth()->user()->name,
             ]);
         })->name('dashboard');
+
+        // Melihat Seminar
+    
+        Route::resource(
+            'seminars',
+            PesertaSeminarController::class
+        )->only(['index', 'show']);
+
+        // Pendaftaran seminar
+    
+        Route::resource(
+            'registrations',
+            PesertaRegistrationController::class
+        )->only(['index', 'store', 'show']);
+
+        // Konfirmasi pembayaran
+    
+        Route::resource(
+            'payments',
+            PesertaPaymentController::class
+        )->only(['index', 'create', 'store']);
+
+        Route::get('/payments/{payment}/proof', [
+            PesertaPaymentController::class,
+            'proof'
+        ])->name('payments.proof');
+
+        // Melihat pengumuman
+    
+        Route::resource(
+            'announcements',
+            PesertaAnnouncementController::class
+        )->only(['index', 'show']);
 
     });
