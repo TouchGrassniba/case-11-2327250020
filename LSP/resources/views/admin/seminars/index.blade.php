@@ -740,6 +740,15 @@
                                         required
                                     />
 
+                                    <x-select
+                                        name="kategori"
+                                        label="Kategori Seminar"
+                                        :value="$selectedSeminar->kategori"
+                                        placeholder="Pilih kategori"
+                                        :options="array_combine(\App\Models\Seminar::KATEGORI, \App\Models\Seminar::KATEGORI)"
+                                        required
+                                    />
+
                                     <x-input
                                         name="speaker"
                                         label="Nama Pembicara"

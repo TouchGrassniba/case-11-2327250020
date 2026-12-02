@@ -1,6 +1,7 @@
 @php
     $hasFilter =
         ($search !== null && $search !== '')
+        || $kategori !== null
         || $availability !== null
         || $sort !== 'upcoming';
 @endphp
@@ -213,7 +214,7 @@
             class="mt-8 grid items-end gap-4
                    rounded-xl border border-slate-200
                    bg-white p-4 sm:grid-cols-2
-                   lg:grid-cols-[minmax(0,1fr)_190px_190px_auto]
+                   xl:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,160px))_auto]
                    sm:p-5"
         >
 
@@ -259,6 +260,22 @@
                     >
 
                 </div>
+
+            </div>
+
+
+            <div class="space-y-2">
+
+                <label for="kategori" class="block text-xs font-medium text-slate-500">
+                    Kategori
+                </label>
+
+                <x-select
+                    name="kategori"
+                    :value="$kategori"
+                    placeholder="Semua Kategori"
+                    :options="array_combine(\App\Models\Seminar::KATEGORI, \App\Models\Seminar::KATEGORI)"
+                />
 
             </div>
 
@@ -321,7 +338,7 @@
 
                 <x-button
                     type="submit"
-                    class="flex-1 lg:flex-none"
+                    class="flex-1 xl:flex-none"
                 >
 
                     <x-icon

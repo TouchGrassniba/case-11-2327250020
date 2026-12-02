@@ -6,8 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Seminar extends Model
 {
+    public const KATEGORI = ['Teknologi', 'Bisnis', 'Kesehatan'];
+
     protected $fillable = [
         'title',
+        'kategori',
         'description',
         'speaker',
         'event_date',

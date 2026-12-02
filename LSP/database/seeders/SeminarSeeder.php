@@ -17,6 +17,7 @@ class SeminarSeeder extends Seeder
             ['title' => 'Artificial Intelligence Seminar'],
             [
                 'description' => 'Seminar mengenai perkembangan dan penerapan Artificial Intelligence.',
+                'kategori' => 'Teknologi',
                 'speaker' => 'Pembicara AI',
                 'event_date' => now()->addDays(30),
                 'registration_deadline' => now()->addDays(25),
@@ -31,6 +32,7 @@ class SeminarSeeder extends Seeder
             ['title' => 'Web Development Seminar'],
             [
                 'description' => 'Seminar mengenai pengembangan website menggunakan teknologi modern.',
+                'kategori' => 'Teknologi',
                 'speaker' => 'Pembicara Web Development',
                 'event_date' => now()->addDays(40),
                 'registration_deadline' => now()->addDays(35),
@@ -45,6 +47,7 @@ class SeminarSeeder extends Seeder
             ['title' => 'Cyber Security Seminar'],
             [
                 'description' => 'Seminar mengenai keamanan informasi dan pencegahan serangan siber.',
+                'kategori' => 'Teknologi',
                 'speaker' => 'Pembicara Cyber Security',
                 'event_date' => now()->addDays(50),
                 'registration_deadline' => now()->addDays(45),

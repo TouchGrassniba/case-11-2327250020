@@ -7,6 +7,7 @@ use App\Models\Seminar;
 use App\Support\Uploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -483,6 +484,8 @@ class SeminarController extends Controller
                 'max:200',
             ],
 
+            'kategori' => ['required', 'string', Rule::in(Seminar::KATEGORI)],
+
             // Deskripsi seminar
             'description' => [
                 'required',
@@ -555,6 +558,9 @@ class SeminarController extends Controller
 
             'title.max' =>
                 'Judul seminar maksimal 200 karakter.',
+
+            'kategori.required' => 'Kategori seminar wajib dipilih.',
+            'kategori.in' => 'Kategori seminar tidak valid.',
 
             // Deskripsi
             'description.required' =>

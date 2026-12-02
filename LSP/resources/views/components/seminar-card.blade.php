@@ -102,6 +102,14 @@
     {{-- Informasi Seminar --}}
     <div class="flex flex-1 flex-col p-6">
 
+        @if ($seminar->kategori)
+            <x-badge
+                :status="$seminar->kategori"
+                :label="$seminar->kategori"
+                class="mb-3 self-start"
+            />
+        @endif
+
         <h3 class="line-clamp-2 text-xl
                    font-semibold tracking-tight">
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Peserta;
 use App\Http\Controllers\Controller;
 use App\Models\Seminar;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SeminarController extends Controller
 {
@@ -13,11 +14,13 @@ class SeminarController extends Controller
     {
         $validated = $request->validate([
             'search' => 'nullable|string|max:100',
+            'kategori' => ['nullable', 'string', Rule::in(Seminar::KATEGORI)],
             'availability' => 'nullable|in:available,full',
             'sort' => 'nullable|in:upcoming,newest,price_low,price_high',
         ]);
 
         $search = $validated['search'] ?? null;
+        $kategori = $validated['kategori'] ?? null;
         $availability = $validated['availability'] ?? null;
         $sort = $validated['sort'] ?? 'upcoming';
 
@@ -38,6 +41,7 @@ class SeminarController extends Controller
                       ->orWhere('location', 'like', $keyword);
               });
           })
+          ->when($kategori, fn ($query) => $query->where('kategori', $kategori))
           ->when($availability === 'available', function ($query) {
               $query->whereRaw(
                   '(select count(*) from registrations '
@@ -77,6 +81,7 @@ class SeminarController extends Controller
             'seminars',
             'search',
             'availability',
+            'kategori',
             'sort'
         ));
     }
